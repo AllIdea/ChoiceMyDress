@@ -1,4 +1,4 @@
-import { daysBetween, mondayOf, weekdayIndex } from './dates'
+import { addDays, daysBetween, mondayOf, weekdayIndex } from './dates'
 import type { Context, IsoDate, Settings, WeekKind } from './types'
 
 /** Type de semaine (école ou entreprise) d'après le rythme d'alternance. UC1. */
@@ -33,4 +33,20 @@ export function contextFor(
   overrides: ContextOverrides = {},
 ): Context | null {
   return date in overrides ? overrides[date] : defaultContextFor(date, settings)
+}
+
+/** Rythme d'alternance : `ecoleWeeks` semaines d'école puis `entrepriseWeeks` semaines en entreprise. */
+export function buildPattern(ecoleWeeks: number, entrepriseWeeks: number): WeekKind[] {
+  if (ecoleWeeks < 0 || entrepriseWeeks < 0 || ecoleWeeks + entrepriseWeeks === 0) {
+    throw new Error('Rythme invalide')
+  }
+  return [...Array(ecoleWeeks).fill('ecole'), ...Array(entrepriseWeeks).fill('entreprise')]
+}
+
+/**
+ * Date de début du cycle à partir de la question posée au premier lancement :
+ * « Cette semaine correspond à quelle semaine du rythme ? » (index dans le motif).
+ */
+export function cycleStartFor(today: IsoDate, indexThisWeek: number): IsoDate {
+  return addDays(mondayOf(today), -7 * indexThisWeek)
 }

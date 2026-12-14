@@ -60,6 +60,11 @@ export async function updateItem(item: Item): Promise<void> {
   check(await supabase.from('items').update(itemToRow(rest)).eq('id', id))
 }
 
+/** Suppression réelle : seulement pour une pièce jamais utilisée dans une tenue (sinon, archiver). */
+export async function deleteItem(id: string): Promise<void> {
+  check(await supabase.from('items').delete().eq('id', id))
+}
+
 // Tenues
 const OUTFIT_COLUMNS = 'id, top_id, bottom_id, shoes_id, layer_id, context, status, photo_path'
 
