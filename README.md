@@ -27,7 +27,7 @@ supabase/migrations/ Schéma de la base, sécurité par ligne, bucket photos
 ```bash
 npm install
 cp .env.example .env.local   # puis renseigner les clés Supabase
-npm run dev
+npm run dev          # http://localhost:3000
 ```
 
 ## Vérifier

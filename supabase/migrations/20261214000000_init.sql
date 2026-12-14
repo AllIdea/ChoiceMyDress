@@ -66,23 +66,23 @@ alter table public.outfits enable row level security;
 alter table public.day_plans enable row level security;
 
 create policy "own settings" on public.settings
-  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "own items" on public.items
-  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "own outfits" on public.outfits
-  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "own day plans" on public.day_plans
-  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 -- Photos : bucket privé, chaque utilisateur écrit dans son dossier <user_id>/...
 insert into storage.buckets (id, name, public) values ('photos', 'photos', false)
   on conflict (id) do nothing;
 
-create policy "own photos read" on storage.objects for select
-  using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
-create policy "own photos insert" on storage.objects for insert
-  with check (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
-create policy "own photos update" on storage.objects for update
-  using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
-create policy "own photos delete" on storage.objects for delete
-  using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "own photos read" on storage.objects for select to authenticated
+  using (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "own photos insert" on storage.objects for insert to authenticated
+  with check (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "own photos update" on storage.objects for update to authenticated
+  using (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "own photos delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
